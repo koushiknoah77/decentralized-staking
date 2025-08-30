@@ -1,6 +1,6 @@
 import * as dotenv from "dotenv";
 dotenv.config();
-import { HardhatUserConfig } from "hardhat/config";
+import { HardhatUserConfig, task } from "hardhat/config";
 import "@nomicfoundation/hardhat-ethers";
 import "@nomicfoundation/hardhat-chai-matchers";
 import "@typechain/hardhat";
@@ -9,11 +9,9 @@ import "solidity-coverage";
 import "@nomicfoundation/hardhat-verify";
 import "hardhat-deploy";
 import "hardhat-deploy-ethers";
-import { task } from "hardhat/config";
 import generateTsAbis from "./scripts/generateTsAbis";
-
 // If not set, it uses ours Alchemy's default API key.
-// You can get your own at https://dashboard.alchemyapi.io
+// You can get your own at [https://dashboard.alchemyapi.io](https://dashboard.alchemyapi.io)
 const providerApiKey = process.env.ALCHEMY_API_KEY || "oKxs-03sij-U_N0iOlrSsZFr29-IqbuF";
 // If not set, it uses the hardhat account 0 private key.
 // You can generate a random account with `yarn generate` or `yarn account:import` to import your existing PK
@@ -21,7 +19,6 @@ const deployerPrivateKey =
   process.env.__RUNTIME_DEPLOYER_PRIVATE_KEY ?? "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 // If not set, it uses our block explorers default API keys.
 const etherscanApiKey = process.env.ETHERSCAN_V2_API_KEY || "DNXJA8RX2Q3VZ4URQIWP7Z68CJXQZSC6AW";
-
 const config: HardhatUserConfig = {
   solidity: {
     compilers: [
@@ -30,14 +27,14 @@ const config: HardhatUserConfig = {
         settings: {
           optimizer: {
             enabled: true,
-            // https://docs.soliditylang.org/en/latest/using-the-compiler.html#optimizer-options
+            // [https://docs.soliditylang.org/en/latest/using-the-compiler.html#optimizer-options](https://docs.soliditylang.org/en/latest/using-the-compiler.html#optimizer-options)
             runs: 200,
           },
         },
       },
     ],
   },
-  defaultNetwork: "localhost",
+  defaultNetwork: "ShakaLaka_chain",
   namedAccounts: {
     deployer: {
       // By default, it will take the first Hardhat account as the deployer
@@ -125,10 +122,35 @@ const config: HardhatUserConfig = {
       url: "https://alfajores-forno.celo-testnet.org",
       accounts: [deployerPrivateKey],
     },
+    // ✅ ShakaLaka custom Aurora chain
+    ShakaLaka_chain: {
+      url: `https://0x4e4542a7.rpc.aurora-cloud.dev`,
+      chainId: 1313161895,
+      gasPrice: 1000000000000, // 0.1 Gwei
+      accounts: [deployerPrivateKey],
+      verify: {
+        etherscan: {
+          apiUrl: "https://0x4e4542a7.explorer.aurora-cloud.dev/api",
+          apiKey: "any-string-here", // required but any string works for this explorer
+        },
+      },
+    },
   },
   // Configuration for harhdat-verify plugin
   etherscan: {
-    apiKey: etherscanApiKey,
+    apiKey: {
+      ShakaLaka_chain: "any-string-here", // must be set even if dummy
+    },
+    customChains: [
+      {
+        network: "ShakaLaka_chain",
+        chainId: 1313161895,
+        urls: {
+          apiURL: "https://0x4e4542a7.explorer.aurora-cloud.dev/api",
+          browserURL: "https://0x4e4542a7.explorer.aurora-cloud.dev",
+        },
+      },
+    ],
   },
   // Configuration for etherscan-verify from hardhat-deploy plugin
   verify: {
@@ -140,7 +162,6 @@ const config: HardhatUserConfig = {
     enabled: false,
   },
 };
-
 // Extend the deploy task
 task("deploy").setAction(async (args, hre, runSuper) => {
   // Run the original deploy task
@@ -148,5 +169,4 @@ task("deploy").setAction(async (args, hre, runSuper) => {
   // Force run the generateTsAbis script
   await generateTsAbis(hre);
 });
-
 export default config;

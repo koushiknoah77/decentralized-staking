@@ -8,7 +8,7 @@ type TBalanceProps = {
 };
 
 /**
- * Display (ETH & USD) value for the input value provided.
+ * Display (LAKA & USD) value for the input value provided.
  */
 export const ETHToPrice = ({ value, className = "" }: TBalanceProps) => {
   const [isEthBalance, setIsEthBalance] = useState(true);
@@ -30,10 +30,12 @@ export const ETHToPrice = ({ value, className = "" }: TBalanceProps) => {
       </div>
     );
   }
+
   return (
     <button
       className={`btn btn-sm btn-ghost flex flex-col font-normal items-center hover:bg-transparent ${className}`}
       onClick={onToggleBalance}
+      aria-label="Toggle balance display between native token and USD"
     >
       <div className="w-full flex items-center justify-center">
         {isEthBalance ? (

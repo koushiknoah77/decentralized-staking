@@ -1,13 +1,15 @@
 "use client";
-
-import { ETHToPrice } from "./EthToPrice";
-import humanizeDuration from "humanize-duration";
+import { useTargetNetwork } from "~~/hooks/scaffold-eth/useTargetNetwork";
 import { formatEther, parseEther } from "viem";
 import { useAccount } from "wagmi";
 import { Address } from "~~/components/scaffold-eth";
-import { useDeployedContractInfo, useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
-import { useTargetNetwork } from "~~/hooks/scaffold-eth/useTargetNetwork";
+import {
+  useDeployedContractInfo,
+  useScaffoldReadContract,
+  useScaffoldWriteContract,
+} from "~~/hooks/scaffold-eth";
 import { useWatchBalance } from "~~/hooks/scaffold-eth/useWatchBalance";
+import humanizeDuration from "humanize-duration";
 
 export const StakeContractInteraction = ({ address }: { address?: string }) => {
   const { address: connectedAddress } = useAccount();
@@ -19,7 +21,6 @@ export const StakeContractInteraction = ({ address }: { address?: string }) => {
   const { data: exampleExternalContractBalance } = useWatchBalance({
     address: ExampleExternalContact?.address,
   });
-
   const { targetNetwork } = useTargetNetwork();
 
   // Contract Read Actions
@@ -44,7 +45,6 @@ export const StakeContractInteraction = ({ address }: { address?: string }) => {
     functionName: "completed",
     watch: true,
   });
-
   const { writeContractAsync } = useScaffoldWriteContract({ contractName: "Staker" });
 
   return (
@@ -56,10 +56,10 @@ export const StakeContractInteraction = ({ address }: { address?: string }) => {
             🎉 &nbsp; Staking App triggered `ExampleExternalContract` &nbsp; 🎉{" "}
           </p>
           <div className="flex items-center">
-            <ETHToPrice
-              value={exampleExternalContractBalance ? formatEther(exampleExternalContractBalance.value) : undefined}
-              className="text-[1rem]"
-            />
+            <p className="text-[1rem]">
+              {exampleExternalContractBalance ? formatEther(exampleExternalContractBalance.value) : undefined}{" "}
+              {targetNetwork.nativeCurrency.symbol}
+            </p>
             <p className="block m-0 text-lg -ml-1">staked !!</p>
           </div>
         </div>
@@ -88,9 +88,9 @@ export const StakeContractInteraction = ({ address }: { address?: string }) => {
         <div className="flex flex-col items-center shrink-0 w-full">
           <p className="block text-xl mt-0 mb-1 font-semibold">Total Staked</p>
           <div className="flex space-x-2">
-            {<ETHToPrice value={stakerContractBalance ? formatEther(stakerContractBalance.value) : undefined} />}
+            <p>{stakerContractBalance ? formatEther(stakerContractBalance.value) : undefined} {targetNetwork.nativeCurrency.symbol}</p>
             <span>/</span>
-            {<ETHToPrice value={threshold ? formatEther(threshold) : undefined} />}
+            <p>{threshold ? formatEther(threshold) : undefined} {targetNetwork.nativeCurrency.symbol}</p>
           </div>
         </div>
         <div className="flex flex-col space-y-5">
@@ -130,7 +130,7 @@ export const StakeContractInteraction = ({ address }: { address?: string }) => {
               }
             }}
           >
-            🔏 Stake 0.5 ether!
+            🔏 Stake 0.5 {targetNetwork.nativeCurrency.symbol}!
           </button>
         </div>
       </div>
